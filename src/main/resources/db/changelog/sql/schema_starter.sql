@@ -25,3 +25,8 @@ CREATE TABLE transactions (
 );
 
 CREATE INDEX idx_transactions_account_id ON transactions(account_id);
+
+--changeset dev:change-balance-scale-to-2
+ALTER TABLE accounts ALTER COLUMN balance TYPE NUMERIC(19, 2);
+
+ALTER TABLE transactions ALTER COLUMN amount TYPE NUMERIC(19, 2);
