@@ -1,5 +1,6 @@
 package com.minibank.service;
 
+import com.minibank.configuration.TransferProperties;
 import com.minibank.dto.TransferRequest;
 import com.minibank.entity.Account;
 import com.minibank.entity.Transaction;
@@ -18,16 +19,21 @@ public class TransferService {
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final TransferProperties transferProperties;
 
-    public TransferService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
+    public TransferService(AccountRepository accountRepository, TransactionRepository transactionRepository, TransferProperties transferProperties) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.transferProperties = transferProperties;
     }
 
     @Transactional
     public void transfer(TransferRequest request) throws AccountNotFountException, InsufficientFundsException {
         if (Objects.equals(request.fromAccountId(), request.toAccountId())) {
             throw new IllegalArgumentException("Cannot transfer money to the same account");
+        }
+        if (request.amount().compareTo(transferProperties.threshold()) > 0) {
+            throw new IllegalArgumentException("The upper limit for a single fund transfer has been exceeded");
         }
         Long firstId = Math.min(request.fromAccountId(), request.toAccountId());
         Long secondId = Math.max(request.fromAccountId(), request.toAccountId());
