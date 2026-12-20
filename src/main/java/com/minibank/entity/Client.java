@@ -3,6 +3,7 @@ package com.minibank.entity;
 import jakarta.persistence.*;
 import org.hibernate.proxy.HibernateProxy;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -19,7 +20,7 @@ public class Client {
     private String email;
 
     @OneToMany(mappedBy = "client", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    List<Account> accounts;
+    List<Account> accounts = new ArrayList<>();
 
     public Client() {}
 
