@@ -1,0 +1,30 @@
+Отправка сообщения два раза (логи):
+
+2026-12-21T18:01:48.076+05:00  INFO 26404 --- [cation-consumer] c.minibank.kafka.NotificationConsumer    : Notification sent for event: 11111111-1111-1111-1111-111111111111 (amount: 100.00)
+2026-12-21T18:01:52.147+05:00  WARN 26404 --- [cation-consumer] c.minibank.kafka.NotificationConsumer    : Duplicate event 11111111-1111-1111-1111-111111111111 ignored
+
+
+Отправка битой строки:
+
+2026-12-21T18:03:42.722+05:00 ERROR 26404 --- [cation-consumer] c.minibank.kafka.NotificationConsumer    : Failed to process message at offset 3. Sending to DLQ: {broken_json_string!!!
+
+com.fasterxml.jackson.core.JsonParseException: Unexpected character ('b' (code 98)): was expecting double-quote to start field name
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]
+	at com.fasterxml.jackson.core.JsonParser._constructReadException(JsonParser.java:2648) ~[jackson-core-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.core.base.ParserMinimalBase._reportUnexpectedChar(ParserMinimalBase.java:685) ~[jackson-core-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._handleOddName(ReaderBasedJsonParser.java:1910) ~[jackson-core-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:709) ~[jackson-core-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:181) ~[jackson-databind-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342) ~[jackson-databind-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.databind.ObjectMapper._readMapAndClose(ObjectMapper.java:4905) ~[jackson-databind-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3848) ~[jackson-databind-2.17.2.jar:2.17.2]
+	at com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3816) ~[jackson-databind-2.17.2.jar:2.17.2]
+	at com.minibank.kafka.NotificationConsumer.pollLoop(NotificationConsumer.java:77) ~[classes/:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+
+Содержание топика DLQ:
+
+docker exec -it minibank-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic transaction-events-dlq --from-beginning
+
+{broken_json_string!!!
