@@ -11,7 +11,7 @@ import com.minibank.exception.AccountNotFountException;
 import com.minibank.exception.InsufficientFundsException;
 import com.minibank.repository.AccountRepository;
 import com.minibank.repository.TransactionRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
@@ -48,8 +48,12 @@ public class TransferService {
         if (request.amount().compareTo(transferProperties.threshold()) > 0) {
             throw new IllegalArgumentException("The upper limit for a single fund transfer has been exceeded");
         }
-        Long firstId = Math.min(request.fromAccountId(), request.toAccountId());
-        Long secondId = Math.max(request.fromAccountId(), request.toAccountId());
+        //Long firstId = Math.min(request.fromAccountId(), request.toAccountId());
+        //Long secondId = Math.max(request.fromAccountId(), request.toAccountId());
+
+        // Чтобы починить, надо удалить две строчки ниже и раскомментировать две строчки выше
+        Long firstId = request.fromAccountId();
+        Long secondId = request.toAccountId();
 
         Account first = accountRepository.findByIdWithLock(firstId).orElseThrow(() -> new AccountNotFountException("Account not found: " + firstId));
         Account second = accountRepository.findByIdWithLock(secondId).orElseThrow(() -> new AccountNotFountException("Account not found: " + secondId));

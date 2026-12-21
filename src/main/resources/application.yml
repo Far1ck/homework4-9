@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/minibank
+    url: jdbc:postgresql://localhost:5432/minibank?options=-c%20lock_timeout=5000
     username: globus_student
     password: secret
 
