@@ -1,13 +1,13 @@
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/minibank
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: globus_student
+    password: secret
 
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -17,3 +17,11 @@ spring:
 
 minibank:
   threshold: 10000
+
+kafka:
+  bootstrap-servers: localhost:9092
+  topic:
+    transactions: transaction-events
+    transactions-dlq: transaction-events-dlq
+  consumer:
+    group-id: notification-service-group
